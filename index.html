@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuiz HACCP - Ts. Ain</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .fade-in { animation: fadeIn .25s ease-out; }
+    @keyframes fadeIn { from {opacity:0; transform: translateY(6px);} to {opacity:1; transform: translateY(0);} }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-100 font-sans">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <script>
+    // =========================
+    // DATA SOALAN (30)
+    // =========================
+    const questions = [
+      // BAHAGIAN 1: HAZARD (1-10)
+      { id:1, scenario:"Semasa penyediaan Nasi Lemak, pengendali makanan bersin ke arah sambal yang sudah dimasak tanpa memakai pelitup muka.", options:["Hazard Fizikal","Hazard Biologi","Hazard Kimia"], correct:1, explanation:"Bersin menyebarkan bakteria/virus (seperti Staphylococcus aureus) ke dalam makanan, menjadikannya pencemaran biologi." },
+      { id:2, scenario:"Semasa memotong ayam, serpihan pisau yang sumbing termasuk ke dalam isi ayam.", options:["Hazard Kimia","Hazard Biologi","Hazard Fizikal"], correct:2, explanation:"Benda asing seperti logam, kaca, atau plastik yang boleh dilihat dan disentuh adalah hazard fizikal." },
+      { id:3, scenario:"Sabun pencuci lantai tersimbah ke atas stok beras yang diletakkan di atas lantai stor.", options:["Hazard Biologi","Hazard Kimia","Hazard Fizikal"], correct:1, explanation:"Bahan pencuci, racun perosak, dan aditif makanan berlebihan dikategorikan sebagai hazard kimia." },
+      { id:4, scenario:"Ikan Tongkol yang dibiarkan pada suhu bilik terlalu lama menghasilkan histamin yang menyebabkan gatal-gatal.", options:["Hazard Fizikal","Hazard Kimia","Hazard Biologi"], correct:1, explanation:"Histamin adalah toksin semulajadi (scombrotoxin) dikategorikan sebagai hazard kimia." },
+      { id:5, scenario:"Pengendali makanan menemui 'stapler bullet' di dalam bungkusan kuih keria.", options:["Hazard Fizikal","Hazard Kimia","Hazard Biologi"], correct:0, explanation:"Dawai kokot (stapler) ialah objek tajam yang boleh menyebabkan kecederaan fizikal." },
+      { id:6, scenario:"Ayam mentah disimpan bersama sayur ulam di dalam chiller, menyebabkan jus ayam menitis ke atas sayur.", options:["Pencemaran Silang (Biologi)","Pencemaran Logam (Fizikal)","Pencemaran Racun (Kimia)"], correct:0, explanation:"Perpindahan patogen (contoh Salmonella) daripada bahan mentah ke makanan sedia dimakan ialah hazard biologi." },
+      { id:7, scenario:"Kacang tanah yang digunakan untuk kuah sate telah berkulat dan mengandungi Aflatoksin.", options:["Hazard Fizikal","Hazard Biologi","Hazard Kimia"], correct:2, explanation:"Toksin yang dihasilkan (Aflatoksin) diklasifikasikan sebagai hazard kimia." },
+      { id:8, scenario:"Rambut pengendali makanan gugur ke dalam periuk sup semasa menghidang.", options:["Hazard Kimia","Hazard Fizikal","Hazard Biologi"], correct:1, explanation:"Rambut ialah benda asing yang boleh dilihat, maka hazard fizikal." },
+      { id:9, scenario:"Susu UHT yang telah tamat tempoh dan berbau masam digunakan dalam penyediaan air balang.", options:["Hazard Biologi","Hazard Fizikal","Hazard Kimia"], correct:0, explanation:"Susu rosak berkait pembiakan bakteria yang tinggi — risiko biologi." },
+      { id:10, scenario:"Minyak masak terpakai digunakan berulang kali sehingga menjadi hitam pekat dan berasap.", options:["Hazard Biologi","Hazard Kimia","Hazard Fizikal"], correct:1, explanation:"Minyak digunakan berulang menghasilkan kompaun kimia berbahaya (contoh kompaun polar)." },
+
+      // BAHAGIAN 2: CCP (11-20)
+      { id:11, scenario:"Proses memasak Rendang Ayam sehingga mendidih dan ayam masak sepenuhnya.", options:["Langkah Proses Biasa","CCP (Titik Kawalan Kritikal)","Program Prasyarat (PRP)"], correct:1, explanation:"Memasak ialah CCP kerana langkah terakhir untuk membunuh patogen ke tahap selamat." },
+      { id:12, scenario:"Penerimaan barang kering (beras, gula) di stor penerimaan.", options:["CCP","Program Prasyarat (PRP)","Had Kritikal"], correct:1, explanation:"Biasanya dikawal oleh PRP/SOP penerimaan, bukan CCP kerana ada langkah seterusnya." },
+      { id:13, scenario:"Pemanasan semula (Reheating) kuah kari untuk hidangan bufet.", options:["CCP (Titik Kawalan Kritikal)","Langkah Biasa (Bukan CCP)","GMP"], correct:0, explanation:"Reheating ialah CCP untuk memusnahkan bakteria yang mungkin membiak semasa penyejukan/penyimpanan." },
+      { id:14, scenario:"Penyimpanan sayur mentah di dalam chiller sebelum dipotong.", options:["CCP","Langkah Pencegahan (PRP)","Hazard Fizikal"], correct:1, explanation:"Penyimpanan sejuk ialah PRP untuk melambatkan pembiakan, bukan kill step." },
+      { id:15, scenario:"Penggunaan Metal Detector (Pengesan Logam) di akhir barisan pengeluaran biskut.", options:["Program Prasyarat","Pemeriksaan Kualiti (QC)","CCP (Titik Kawalan Kritikal)"], correct:2, explanation:"Langkah terakhir mengesan/menyingkir hazard fizikal (logam) sebelum dipasarkan — CCP." },
+      { id:16, scenario:"Langkah mencuci tangan oleh pekerja sebelum memulakan tugas.", options:["CCP","Program Prasyarat (SOP Kebersihan)","Had Kritikal"], correct:1, explanation:"Kebersihan diri ialah PRP yang menyokong HACCP, bukan CCP spesifik satu menu." },
+      { id:17, scenario:"Penyediaan salad (ulam) yang dimakan mentah tanpa dimasak.", options:["CCP (Pencucian sanitasi)","Langkah Proses Biasa","Tiada Hazard"], correct:0, explanation:"Tiada langkah memasak, jadi pencucian/sanitasi jadi CCP untuk mengurangkan risiko." },
+      { id:18, scenario:"Proses pembungkusan (packaging) nasi lemak bungkus.", options:["CCP","Langkah Pencegahan Umum","Hazard Biologi"], correct:1, explanation:"Biasanya langkah pencegahan umum elak pencemaran semula (kecuali proses khas tertentu)." },
+      { id:19, scenario:"Penyejukan (Cooling) sup tulang panas sebelum disimpan ke dalam peti sejuk.", options:["GMP","Langkah Proses Biasa","CCP (Titik Kawalan Kritikal)"], correct:2, explanation:"Cooling pantas ialah CCP untuk elak makanan lama dalam Zon Suhu Bahaya." },
+      { id:20, scenario:"Memeriksa tarikh luput tin sardin semasa penerimaan.", options:["Pemeriksaan Kualiti (QC)","CCP","Had Kritikal"], correct:0, explanation:"Ini QC/prosedur penerimaan — bukan langkah membunuh hazard." },
+
+      // BAHAGIAN 3: HAD KRITIKAL (21-30)
+      { id:21, scenario:"Berapakah suhu dalaman minimum untuk memasak ayam (poultry) bagi memastikan ia selamat?", options:["Sekurang-kurangnya 60°C","Sekurang-kurangnya 75°C","Sekurang-kurangnya 100°C"], correct:1, explanation:"Suhu dalaman selamat untuk ayam sekitar 74°C–75°C ke atas untuk membunuh Salmonella." },
+      { id:22, scenario:"Apakah julat Zon Suhu Bahaya (Danger Zone) di mana bakteria membiak dengan pantas?", options:["0°C hingga 10°C","5°C hingga 63°C","20°C hingga 100°C"], correct:1, explanation:"Zon bahaya ialah 5°C hingga 63°C. Elakkan makanan berada lama dalam julat ini." },
+      { id:23, scenario:"Berapakah suhu penyimpanan sejuk beku (Freezer) yang betul?", options:["-18°C atau lebih rendah","0°C hingga 4°C","Bawah 10°C"], correct:0, explanation:"Freezer perlu sekitar -18°C untuk menghentikan pembiakan mikrob (aktiviti sangat perlahan/terhenti)." },
+      { id:24, scenario:"Makanan yang dipanaskan semula (Reheating) mesti mencapai suhu berapa?", options:["60°C","75°C","100°C"], correct:1, explanation:"Reheating perlu capai sekurang-kurangnya 75°C (suhu teras) untuk keselamatan." },
+      { id:25, scenario:"Berapakah suhu maksimum bagi penyimpanan di dalam Chiller (Peti Sejuk Dingin)?", options:["10°C","4°C","-4°C"], correct:1, explanation:"Chiller selamat biasanya 0°C–4°C untuk melambatkan pembiakan dan kerosakan." },
+      { id:26, scenario:"Berapakah had masa maksimum makanan bermasak boleh dibiarkan pada suhu bilik?", options:["2 Jam","4 Jam","6 Jam"], correct:1, explanation:"Panduan umum: selepas 4 jam dalam zon bahaya, makanan perlu dibuang." },
+      { id:27, scenario:"Suhu hidangan panas (Hot Holding) di kaunter bufet mestilah dikekalkan pada:", options:["Atas 63°C","Bawah 50°C","Suhu Bilik (27°C)"], correct:0, explanation:"Hot holding perlu di atas 63°C untuk elak pembiakan bakteria." },
+      { id:28, scenario:"Suhu penerimaan bahan mentah sejuk (seperti susu segar atau ikan) mestilah:", options:["Bawah 5°C","Bawah 10°C","Bawah 20°C"], correct:0, explanation:"Bahan mudah rosak perlu diterima pada suhu chiller (bawah 5°C)." },
+      { id:29, scenario:"Air mendidih untuk sanitasi peralatan (jika tiada bahan kimia) mesti mencapai:", options:["60°C","80°C","100°C"], correct:2, explanation:"Air mendidih sekitar 100°C membantu memusnahkan kebanyakan mikroorganisma pada peralatan." },
+      { id:30, scenario:"Semasa menyejukkan makanan (Cooling), suhu mesti turun dari 60°C ke 5°C dalam masa:", options:["Maksimum 1 jam","Maksimum 4 hingga 6 jam","Maksimum 12 jam"], correct:1, explanation:"Cooling perlu pantas (kebiasaannya total 4–6 jam) untuk kurangkan masa dalam zon bahaya." },
+    ];
+
+    // =========================
+    // STATE
+    // =========================
+    const state = {
+      game: "intro",   // intro | quiz | feedback | end
+      idx: 0,
+      score: 0,
+      selected: null,
+      isCorrect: false
+    };
+
+    function sectionInfo(index){
+      if(index < 10) return { title: "Bahagian 1: Pengenalpastian HAZARD", color: "bg-orange-600" };
+      if(index < 20) return { title: "Bahagian 2: Penentuan CCP (Titik Kawalan Kritikal)", color: "bg-blue-600" };
+      return { title: "Bahagian 3: HAD KRITIKAL (Suhu & Masa)", color: "bg-teal-600" };
+    }
+
+    // =========================
+    // ACTIONS
+    // =========================
+    function startQuiz(){
+      state.game = "quiz";
+      state.idx = 0;
+      state.score = 0;
+      state.selected = null;
+      state.isCorrect = false;
+      render();
+    }
+
+    function answer(i){
+      state.selected = i;
+      const q = questions[state.idx];
+      state.isCorrect = (i === q.correct);
+      if(state.isCorrect) state.score += 1;
+      state.game = "feedback";
+      render();
+    }
+
+    function next(){
+      if(state.idx < questions.length - 1){
+        state.idx += 1;
+        state.game = "quiz";
+        state.selected = null;
+      } else {
+        state.game = "end";
+      }
+      render();
+    }
+
+    function restart(){
+      state.game = "intro";
+      state.idx = 0;
+      state.score = 0;
+      state.selected = null;
+      state.isCorrect = false;
+      render();
+    }
+
+    // =========================
+    // UI HELPERS
+    // =========================
+    function footer(){
+      return `
+        <div class="w-full py-3 bg-slate-800 text-center border-t-4 border-slate-600 mt-auto">
+          <p class="text-slate-300 text-sm font-medium tracking-wide">
+            @Ts. Siti Nurul Ain Saipullizan
+          </p>
+        </div>
+      `;
+    }
+
+    function btn(text, onClick, extra=""){
+      return `<button ${extra} class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-all">${text}</button>`;
+    }
+
+    // =========================
+    // RENDER
+    // =========================
+    function render(){
+      const app = document.getElementById("app");
+
+      // INTRO
+      if(state.game === "intro"){
+        app.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center w-full max-w-4xl mx-auto px-6">
+            <div class="bg-white p-10 rounded-2xl shadow-xl border-t-8 border-teal-600 w-full text-center fade-in">
+              <div class="text-6xl mb-4">🛡️</div>
+              <h1 class="text-4xl font-extrabold text-slate-800 mb-2 tracking-tight">
+                KESELAMATAN MAKANAN (HACCP)
+              </h1>
+              <h2 class="text-2xl font-bold text-slate-600 mb-6">
+                Kenal Pasti Hazard, CCP & Had Kritikal
+              </h2>
+              <p class="text-lg text-slate-500 mb-8 bg-slate-50 py-4 px-6 rounded-lg inline-block border border-slate-200">
+                "Klik jawapan anda. Terus dapat maklum balas betul atau salah."
+              </p>
+              <button onclick="startQuiz()"
+                class="group bg-teal-600 hover:bg-teal-700 text-white text-xl font-bold py-4 px-12 rounded-full shadow-lg transition-all transform hover:scale-105 inline-flex items-center gap-3 mx-auto">
+                ▶️ MULA KUIZ
+              </button>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 text-center w-full max-w-2xl text-slate-500 text-sm">
+              <div class="bg-white p-3 rounded shadow-sm border-b-4 border-orange-500">
+                <div class="text-2xl mb-1">⚠️</div>
+                10 Soalan Hazard
+              </div>
+              <div class="bg-white p-3 rounded shadow-sm border-b-4 border-blue-500">
+                <div class="text-2xl mb-1">🔁</div>
+                10 Soalan CCP
+              </div>
+              <div class="bg-white p-3 rounded shadow-sm border-b-4 border-teal-500">
+                <div class="text-2xl mb-1">🌡️</div>
+                10 Soalan Had Kritikal
+              </div>
+            </div>
+          </div>
+          ${footer()}
+        `;
+        return;
+      }
+
+      // QUIZ
+      if(state.game === "quiz"){
+        const q = questions[state.idx];
+        const sec = sectionInfo(state.idx);
+
+        const optionsHtml = q.options.map((opt,i)=>`
+          <button onclick="answer(${i})"
+            class="bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-blue-400 text-slate-700 text-lg font-semibold py-6 px-4 rounded-xl shadow-sm transition-all transform hover:-translate-y-1 h-full flex items-center justify-center text-center">
+            ${opt}
+          </button>
+        `).join("");
+
+        app.innerHTML = `
+          <div class="${sec.color} text-white py-4 px-6 shadow-md">
+            <div class="max-w-4xl mx-auto flex justify-between items-center">
+              <h3 class="font-bold text-lg uppercase tracking-wider opacity-90">${sec.title}</h3>
+              <span class="bg-white/20 px-3 py-1 rounded-full text-sm font-semibold">
+                Soalan ${state.idx + 1} / ${questions.length}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center p-6">
+            <div class="w-full max-w-4xl fade-in">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-6 border border-slate-200">
+                <div class="bg-slate-50 border-b border-slate-200 p-4 flex items-center gap-2">
+                  <span class="text-slate-500 font-semibold text-sm uppercase">ℹ️ Situasi</span>
+                </div>
+                <div class="p-8 text-center">
+                  <p class="text-2xl font-medium text-slate-800 leading-relaxed">${q.scenario}</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                ${optionsHtml}
+              </div>
+            </div>
+          </div>
+
+          ${footer()}
+        `;
+        return;
+      }
+
+      // FEEDBACK
+      if(state.game === "feedback"){
+        const q = questions[state.idx];
+        const ok = state.isCorrect;
+
+        const headerColor = ok ? "bg-green-600" : "bg-red-600";
+        const bg = ok ? "bg-green-50" : "bg-red-50";
+        const border = ok ? "border-green-200" : "border-red-200";
+        const text = ok ? "text-green-800" : "text-red-800";
+
+        app.innerHTML = `
+          <div class="flex-1 ${bg} flex items-center justify-center p-6">
+            <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden fade-in">
+              <div class="${headerColor} p-8 text-center">
+                <div class="text-6xl mb-3">${ok ? "✅" : "❌"}</div>
+                <h2 class="text-3xl font-bold text-white uppercase tracking-wide">
+                  ${ok ? "TAHNIAH! JAWAPAN BETUL" : "BELUM TEPAT – CUBA LAGI"}
+                </h2>
+              </div>
+
+              <div class="p-8 text-center">
+                <div class="mb-8 p-6 rounded-lg border ${border} ${bg}">
+                  <h3 class="font-bold text-xl mb-2 ${text}">${ok ? "Fakta Tepat:" : "Penerangan:"}</h3>
+                  <p class="text-lg text-slate-700 leading-relaxed">${q.explanation}</p>
+                </div>
+
+                <button onclick="next()"
+                  class="bg-slate-800 hover:bg-slate-900 text-white text-lg font-bold py-3 px-10 rounded-full shadow-lg transition-colors inline-flex items-center gap-2 mx-auto">
+                  ${state.idx < questions.length - 1 ? "Soalan Seterusnya" : "Lihat Keputusan"} ➡️
+                </button>
+              </div>
+            </div>
+          </div>
+          ${footer()}
+        `;
+        return;
+      }
+
+      // END
+      if(state.game === "end"){
+        const percentage = Math.round((state.score / questions.length) * 100);
+        let msg = "", color = "";
+        if(percentage >= 80){ msg = "Cemerlang! Anda bersedia untuk audit HACCP."; color = "text-teal-600"; }
+        else if(percentage >= 50){ msg = "Bagus, tetapi perlukan sedikit ulangkaji lagi."; color = "text-orange-500"; }
+        else { msg = "Sila ulangkaji topik Hazard dan CCP semula."; color = "text-red-500"; }
+
+        app.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center w-full max-w-4xl mx-auto px-6">
+            <div class="bg-white p-12 rounded-2xl shadow-xl border-t-8 border-slate-700 w-full text-center fade-in">
+              <h2 class="text-3xl font-bold text-slate-800 mb-2">TAMAT KUIZ</h2>
+              <p class="text-slate-500 mb-8">Berikut adalah prestasi anda:</p>
+
+              <div class="mb-8">
+                <div class="text-6xl font-extrabold text-slate-800 mb-2">
+                  ${state.score} / ${questions.length}
+                </div>
+
+                <div class="w-full bg-slate-200 rounded-full h-4 max-w-md mx-auto overflow-hidden">
+                  <div class="bg-teal-600 h-4 rounded-full" style="width:${percentage}%"></div>
+                </div>
+
+                <p class="mt-4 text-xl font-bold ${color}">
+                  ${percentage}% - ${msg}
+                </p>
+              </div>
+
+              <button onclick="restart()"
+                class="bg-teal-600 hover:bg-teal-700 text-white text-lg font-bold py-3 px-8 rounded-lg shadow-md transition-all inline-flex items-center gap-2 mx-auto">
+                🔁 Ulang Semula Kuiz
+              </button>
+            </div>
+          </div>
+          ${footer()}
+        `;
+        return;
+      }
+    }
+
+    // expose functions to window for onclick handlers
+    window.startQuiz = startQuiz;
+    window.answer = answer;
+    window.next = next;
+    window.restart = restart;
+
+    // initial render
+    render();
+  </script>
+</body>
+</html>
